@@ -52,6 +52,9 @@ textarea{min-height:120px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .form{max-width:640px}
 .hint{color:var(--mute);font-size:14px;margin-top:4px}
+.req{color:var(--mute);font-weight:400;font-size:14px;margin-left:6px}
+.warn{background:var(--card);border-left:3px solid #6b1e2b;border-radius:6px;padding:12px 14px;margin-top:12px}
+.warn p{color:#6b1e2b;font-size:15px}
 footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-size:15px}
 /* Жёлтая подсветка: сюда нужно подставить настоящий текст. Перед публикацией таких мест быть не должно. */
 .todo{background:#fff1a8;color:#3a2a20;padding:1px 6px;border-radius:4px}
@@ -128,32 +131,58 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-si
   <input type="hidden" name="form-name" value="zayavka">
   <p hidden><label>Не заполняйте это поле: <input name="bot-field"></label></p>
 
-  <label for="f-name">Как к вам обращаться</label>
+  <label for="f-name">Как к вам обращаться <span class="req">обязательно</span></label>
   <input id="f-name" name="imya" required autocomplete="name">
 
-  <label for="f-contact">Телефон, почта или мессенджер</label>
+  <label for="f-contact">Телефон, почта или мессенджер <span class="req">обязательно</span></label>
   <input id="f-contact" name="kontakt" required autocomplete="off">
 
-  <label for="f-task">Что нужно сделать</label>
+  <label for="f-task">Что нужно сделать <span class="req">обязательно</span></label>
   <textarea id="f-task" name="zadacha" required placeholder="Опишите задачу своими словами"></textarea>
 
   <div class="two">
    <div>
     <label for="f-files-date">Когда планируете сдачу файлов для заказа</label>
-    <input id="f-files-date" name="srok_sdachi_faylov" type="date">
+    <input id="f-files-date" name="srok_sdachi_faylov" type="date" aria-describedby="f-files-date-hint">
+    <p class="hint" id="f-files-date-hint">Можно не заполнять</p>
    </div>
    <div>
     <label for="f-order-date">Желаемый срок получения заказа</label>
-    <input id="f-order-date" name="zhelaemyy_srok" type="date">
+    <input id="f-order-date" name="zhelaemyy_srok" type="date" aria-describedby="f-order-date-hint">
+    <p class="hint" id="f-order-date-hint">Можно не заполнять</p>
    </div>
   </div>
 
   <label for="f-file">Макет, фото или эскиз (по желанию)</label>
   <input id="f-file" name="fayl" type="file" aria-describedby="f-file-hint">
-  <p class="hint" id="f-file-hint">Небольшой файл, до 2 МБ. Большие макеты пришлите ссылкой на Google Диск.</p>
+  <p class="hint" id="f-file-hint">Если макет больше 2 МБ, загрузите его на Google Диск, откройте доступ по ссылке и пришлите её нам, когда мы свяжемся с вами.</p>
+  <div class="warn" id="f-file-warn" role="alert" hidden>
+   <p>Этот файл больше 2 МБ. Уберите его и отправьте заявку без файла. Ссылку на Google Диск пришлите, когда мы свяжемся с вами.</p>
+   <button class="btn o" id="f-file-clear" type="button">Убрать файл</button>
+  </div>
 
   <div class="row"><button class="btn" type="submit">Отправить заявку</button></div>
  </form>
+ <script>
+/* Проверка размера файла: больше 2 МБ — показываем предупреждение, заявка ждёт, пока файл не уберут */
+(function(){
+ var limit=2*1024*1024;
+ var input=document.getElementById('f-file');
+ var warn=document.getElementById('f-file-warn');
+ function check(){
+  var big=input.files.length>0&&input.files[0].size>limit;
+  warn.hidden=!big;
+  input.setCustomValidity(big?'Этот файл больше 2 МБ. Уберите его и отправьте заявку без файла.':'');
+ }
+ input.addEventListener('change',check);
+ window.addEventListener('pageshow',check);
+ document.getElementById('f-file-clear').addEventListener('click',function(){
+  input.value='';
+  check();
+  input.focus();
+ });
+})();
+ </script>
 </div></section>
 
 <section class="b" id="o"><div class="w">
