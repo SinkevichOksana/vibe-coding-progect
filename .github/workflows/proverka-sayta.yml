@@ -1,0 +1,22 @@
+# Проверка сайта: форма заявки, фото и внутренние ссылки.
+# Запускается сама на каждый Pull Request в main и на каждую новую правку в нём.
+name: Проверка сайта
+
+on:
+  pull_request:
+    branches: [main]
+
+# Проверке разрешено только читать файлы, менять она ничего не может.
+permissions:
+  contents: read
+
+jobs:
+  proverka:
+    name: Форма, фото и ссылки
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Взять файлы сайта из Pull Request
+        uses: actions/checkout@v7
+      - name: Проверить форму, фото и ссылки
+        run: node .github/proverki/proverka_sayta.js
